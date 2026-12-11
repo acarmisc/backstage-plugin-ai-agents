@@ -3,6 +3,16 @@
 All notable changes to `@acarmisc/backstage-plugin-ai-agents-backend` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.10] - 2026-12-11
+
+### Changed
+
+- Backstage 1.57 dependencies: `backend-plugin-api` `^1.12.0`,
+  `plugin-permission-common` `^0.9.13`, and updated catalog/config/errors
+  packages.
+- Kept `@acarmisc/backstage-plugin-litellm-backend` on `^0.14.0`; 0.38/0.39
+  are not API-compatible yet (see `AGENTS.md`).
+
 ## [0.9.9] - 2026-10-11
 
 ### Fixed

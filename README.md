@@ -45,7 +45,7 @@ Each package README covers its installation and configuration.
 
 ## Requirements
 
-- Backstage 1.53 or later.
+- Backstage 1.57.4 or later.
 - The [new frontend system](https://backstage.io/docs/frontend-system/) and the
   [new backend system](https://backstage.io/docs/backend-system/). Apps on the
   legacy frontend system are not supported.

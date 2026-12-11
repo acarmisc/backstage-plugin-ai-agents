@@ -64,6 +64,13 @@ try {
 (globalThis as any).cancelAnimationFrame =
   (globalThis as any).cancelAnimationFrame ??
   ((id: number) => clearTimeout(id));
+// BUI 0.20's react-aria reads rAF from `window`, not the Node global.
+(globalThis as any).window.requestAnimationFrame = (
+  globalThis as any
+).requestAnimationFrame;
+(globalThis as any).window.cancelAnimationFrame = (
+  globalThis as any
+).cancelAnimationFrame;
 
 // jsdom has no matchMedia; MUI's useMediaQuery and reduced-motion checks need it.
 if (typeof (globalThis as any).window?.matchMedia !== 'function') {

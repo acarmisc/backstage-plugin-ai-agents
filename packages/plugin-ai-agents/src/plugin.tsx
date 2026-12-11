@@ -1,5 +1,6 @@
 import React from 'react';
 import { Container } from '@backstage/ui';
+import { ReactRouterV6PageRouter } from '@backstage/frontend-adapter-react-router-v6';
 import { RiRobot2Line } from '@remixicon/react';
 import {
   ApiBlueprint,
@@ -45,9 +46,11 @@ const aiAgentsGalleryPage = SubPageBlueprint.make({
     loader: async () => {
       const { AgentsGallery } = await import('./components/AgentsGallery');
       return (
-        <Container>
-          <AgentsGallery />
-        </Container>
+        <ReactRouterV6PageRouter>
+          <Container>
+            <AgentsGallery />
+          </Container>
+        </ReactRouterV6PageRouter>
       );
     },
   },
@@ -62,9 +65,11 @@ const aiAgentsActivityPage = SubPageBlueprint.make({
       const { ActivityWorkspace } =
         await import('./components/activity/ActivityWorkspace');
       return (
-        <Container>
-          <ActivityWorkspace />
-        </Container>
+        <ReactRouterV6PageRouter>
+          <Container>
+            <ActivityWorkspace />
+          </Container>
+        </ReactRouterV6PageRouter>
       );
     },
   },
