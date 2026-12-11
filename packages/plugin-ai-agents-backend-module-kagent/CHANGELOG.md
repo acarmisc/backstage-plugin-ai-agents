@@ -3,6 +3,13 @@
 All notable changes to `@acarmisc/backstage-plugin-ai-agents-backend-module-kagent`
 are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.6] - 2026-12-11
+
+### Changed
+
+- Aligned with Backstage 1.57 (`backend-plugin-api` `^1.12.0`, `config`
+  `^1.3.11`) and AI Agents backend `^0.9.9`.
+
 ## [0.3.5] - 2026-10-11
 
 ### Added

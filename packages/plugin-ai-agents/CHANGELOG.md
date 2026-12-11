@@ -3,6 +3,16 @@
 All notable changes to `@acarmisc/backstage-plugin-ai-agents` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.19.0] - 2026-12-11
+
+### Changed
+
+- Backstage 1.57 compatibility: `frontend-plugin-api` 1.0,
+  `plugin-catalog-react` 4 and `@backstage/ui` 0.20.
+- Sub-pages now use `ReactRouterV6PageRouter` for scoped React Router v6
+  routing; `react-router-dom` requires `^6.30.6`.
+- Test DOM setup covers BUI 0.20's `window.requestAnimationFrame` usage.
+
 ## [0.18.2] - 2026-10-13
 
 ### Fixed

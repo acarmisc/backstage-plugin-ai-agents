@@ -24,7 +24,7 @@ Five npm workspaces (`packages/*`):
 - `plugin-ai-agents-backend-module-kagent` — kagent invoker module.
 - `plugin-ai-agents-backend-module-langfuse` — Langfuse telemetry provider.
 
-Backstage 1.53+ (New Frontend System + New Backend System). Node 22/24, npm
+Backstage 1.57.4+ (New Frontend System + New Backend System). Node 22/24, npm
 workspaces. esbuild dual ESM/CJS (frontend) / CJS (backend) + `tsc` for
 `.d.ts`. Tests via `node --test` (no Jest). Each package has its own
 `CHANGELOG.md`.
@@ -65,10 +65,10 @@ cd packages/plugin-ai-agents && npm start   # standalone dev server, 6 sample ag
 
 ## Non-obvious wiring
 
-- **`@backstage/plugin-catalog-react` must stay `^3.0.0`.** v1.x's
-  `EntityCardBlueprint` (`plugin-catalog-react/alpha`) bundles a nested
-  `frontend-plugin-api@0.13.4` that conflicts with the plugin's `^0.17.0`,
-  producing a TS2742 "inferred type cannot be named" error. Don't downgrade.
+- **`@backstage/plugin-catalog-react` stays on `^4.0.0`, with
+  `frontend-plugin-api` on `^1.0.0`.** Keep the two lines aligned: older
+  catalog-react releases pull a nested old `frontend-plugin-api`, producing a
+  TS2742 "inferred type cannot be named" error. Don't downgrade.
   `plugin.tsx` annotates the plugin explicitly (`: FrontendPlugin`) to guard
   the same class of error.
 - **`catalogApiRef` comes from `@backstage/plugin-catalog-react`** (main);
@@ -97,6 +97,10 @@ cd packages/plugin-ai-agents && npm start   # standalone dev server, 6 sample ag
   `litellm.baseUrl`/`masterKey` config. No LiteLLM config → `/spend` answers
   501 and `AgentSpend` hides. Tags are the join key: `session:<threadId>`,
   `backstage-entity:<ref>`, `invoked-by:<user>`, `channel:backstage`.
+  **Keep the dependency on `^0.14.0`: 0.38/0.39 are not compatible.**
+  `normalizeRequestTags` was removed, and `getSpendLogs()` returns a paginated
+  response shape instead of the row array `spend.ts` consumes. Do not force
+  the upgrade without an adapter/refactor and tests.
 - **Persistence is optional.** With no `database` service the plugin degrades
   to status-only mode; `/invocations` and `/reviews` GET/POST return 501.
   Migrations auto-run from `packages/plugin-ai-agents-backend/migrations`
@@ -146,7 +150,7 @@ cd packages/plugin-ai-agents && npm start   # standalone dev server, 6 sample ag
   `@backstage/core-components` is deliberately not used in components: it
   cannot load under `node --test`, so entity cards are split into pure
   `*View` components that tests render directly. Keep `@backstage/ui`,
-  `frontend-plugin-api` and `plugin-app` pinned to the host's 1.53 manifest
+  `frontend-plugin-api` and `plugin-app` pinned to the host's 1.57 manifest
   versions, or the lockfile grows duplicate copies.
 - **BUI test gotchas.** `Avatar` shows an image only after a real `Image`
   load (use `installImageStub`); `Select` options need `id` to keep
@@ -156,9 +160,11 @@ cd packages/plugin-ai-agents && npm start   # standalone dev server, 6 sample ag
   toggle groups expose `role="radio"` + `aria-checked`.
 - **Page structure.** `page:ai-agents` has no loader; `SubPageBlueprint`s
   `agents` and `activity` give header tabs (`/ai-agents/agents`,
-  `/ai-agents/activity`). The standalone `AgentsPage` (legacy apps) keeps
-  `?tab=` instead. `npm start` in the package is the NFS dev app,
-  `start:legacy` the old one.
+  `/ai-agents/activity`). Both sub-page loaders wrap their content in
+  `ReactRouterV6PageRouter` so router-specific APIs stay scoped to the tab
+  (Backstage 1.57's implicit-router fallback is only a compatibility path).
+  The standalone `AgentsPage` (legacy apps) keeps `?tab=` instead. `npm start`
+  in the package is the NFS dev app, `start:legacy` the old one.
 - **The detail panel is a right-hand drawer**: `ui/SidePanel` (BUI `Dialog`
   laid out full-height at the right edge) with an `AccordionGroup`; lazy
   sections mount only when expanded.
@@ -204,12 +210,13 @@ change must update both plus the README annotation-reference table.
 
 ## Live host iteration
 
-The plugin is wired into a separate host Backstage app (Backstage 1.53,
-deployed to GKE). The host consumes the npm packages; local dev uses `file:`
-deps. After changing plugin source: rebuild, `cp` the `dist/*` into the host's
-`node_modules/@acarmisc/.../dist/`, and restart the host webpack dev server
-(it caches `node_modules` dist and may need a full restart). The host's own
-`AGENTS.md` documents its wiring — read it before touching host files. Revert
+The plugin is wired into a separate host Backstage app (Backstage 1.57.4
+target, deployed to GKE). The host consumes the npm packages; local dev uses
+`file:` deps. After changing plugin source: rebuild, `cp` the `dist/*` into
+the host's `node_modules/@acarmisc/.../dist/`, and restart the host webpack
+dev server (it caches `node_modules` dist and may need a full restart). The
+host's `AGENTS.md` documents its wiring — read it before touching host files.
+Revert
 any temporary host changes before committing the host.
 
 ## Releasing
